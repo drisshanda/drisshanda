@@ -69,4 +69,22 @@ $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true;};
 $('#seeAll').onclick=()=>{currentFilter='All';document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='All'));loadPeople();};
 $('#inboxBtn').onclick=async()=>{if(!requireLogin())return;try{await loadInbox();$('#inboxSection').hidden=false;$('#inboxSection').scrollIntoView({behavior:'smooth'});}catch(e){toast(e.message);}};
 $('#conversationList').onclick=e=>{const b=e.target.closest('[data-conversation]');if(b)openConversation(Number(b.dataset.conversation));};
+const uiText={
+ en:{eyebrow:'A little help can go a long way',headline:'What do you<br><em>need today?</em>',sub:'Find someone who can help — or share a skill the world needs.',discover:'DISCOVER',people:'People ready to help',view:'View all ↗',skill:'YOUR SKILL MATTERS',banner:"You can be someone's answer.",bannerSub:'Offer what you know. Meet people who need it.',offer:'Offer a skill ↗',community:'COMMUNITY BOARD',fresh:'Fresh requests',post:'＋ Post a request',search:'Search',placeholder:'Try “design a logo” or “learn English”'},
+ fr:{eyebrow:"Un petit coup de main peut tout changer",headline:"De quoi avez-vous<br><em>besoin aujourd’hui ?</em>",sub:"Trouvez quelqu’un qui peut vous aider — ou partagez un talent utile.",discover:"DÉCOUVRIR",people:"Des personnes prêtes à aider",view:"Tout voir ↗",skill:"VOTRE TALENT COMPTE",banner:"Vous pouvez être la solution de quelqu’un.",bannerSub:"Partagez vos compétences avec ceux qui en ont besoin.",offer:"Proposer un service ↗",community:"ESPACE COMMUNAUTAIRE",fresh:"Demandes récentes",post:"＋ Publier une demande",search:"Chercher",placeholder:"Ex. créer un logo ou apprendre l’anglais"},
+ ar:{eyebrow:"مساعدة صغيرة قد تصنع فرقاً كبيراً",headline:"ما الذي<br><em>تحتاجه اليوم؟</em>",sub:"اعثر على شخص يساعدك، أو شارك مهارة يحتاجها العالم.",discover:"اكتشف",people:"أشخاص مستعدون للمساعدة",view:"عرض الكل ↗",skill:"مهارتك مهمة",banner:"قد تكون أنت الحل لشخص ما.",bannerSub:"شارك ما تعرفه مع من يحتاج إليه.",offer:"اعرض خدمة ↗",community:"لوحة المجتمع",fresh:"طلبات جديدة",post:"＋ أضف طلب مساعدة",search:"بحث",placeholder:"مثلاً: تصميم شعار أو تعلم الإنجليزية"}
+};
+function setLanguage(lang){
+ const t=uiText[lang];if(!t)return;
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $('.eyebrow span:last-child').textContent=t.eyebrow;
+ $('.hero h1').innerHTML=t.headline;$('.hero-copy').textContent=t.sub;
+ $('.section-head .section-kicker').textContent=t.discover;
+ $('.section-head h2').textContent=t.people;$('#seeAll').textContent=t.view;
+ $('.join-banner .section-kicker').textContent=t.skill;$('.join-banner h2').textContent=t.banner;
+ $('.join-banner p').textContent=t.bannerSub;$('#offerBtn').textContent=t.offer;
+ $('.requests-head .section-kicker').textContent=t.community;$('.requests-head h2').textContent=t.fresh;
+ $('#postTop').textContent=t.post;$('#searchBtn').textContent=t.search;$('#searchInput').placeholder=t.placeholder;
+}
+$('#language').addEventListener('change',e=>setLanguage(e.target.value));
 (async()=>{await loadAccount();await Promise.all([loadPeople(),loadRequests()]);})();
