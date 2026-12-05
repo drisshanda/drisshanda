@@ -1,0 +1,40 @@
+const $=s=>document.querySelector(s);
+const people=[
+{name:"Maya R.",initial:"M",role:"Brand designer",city:"Casablanca · Morocco",category:"Design",title:"Make your idea look unforgettable",desc:"Logos, visual identities and social media kits for early-stage ideas.",rating:"4.9",price:"From $15",tone:""},
+{name:"Youssef A.",initial:"Y",role:"Language partner",city:"Rabat · Morocco",category:"Learning",title:"Practice English with confidence",desc:"Friendly conversation sessions for beginners and intermediate learners.",rating:"5.0",price:"Free intro"},
+{name:"Lina K.",initial:"L",role:"Web developer",city:"Tunis · Tunisia",category:"Tech",title:"Bring your website idea to life",desc:"Landing pages, small business websites and practical tech guidance.",rating:"4.8",price:"From $25"},
+{name:"Adam S.",initial:"A",role:"Career mentor",city:"Remote · Global",category:"Everyday",title:"Make your CV stand out",desc:"Clear feedback on CVs, LinkedIn profiles and interview preparation.",rating:"4.9",price:"From $10"},
+{name:"Sara B.",initial:"S",role:"Math tutor",city:"Marrakesh · Morocco",category:"Learning",title:"Math made easier, one step at a time",desc:"Patient online tutoring for school and university students.",rating:"5.0",price:"From $8"},
+{name:"Noah D.",initial:"N",role:"No-code builder",city:"Remote · Global",category:"Tech",title:"Turn a rough idea into a prototype",desc:"Guidance with no-code tools, MVP planning and product thinking.",rating:"4.9",price:"From $20"}
+];
+let requests=[
+{category:"Learning",title:"Looking for a French conversation partner",detail:"I'd love to practice twice a week online.",when:"12 min ago"},
+{category:"Design",title:"Need feedback on a small business logo",detail:"A quick second opinion before I launch.",when:"38 min ago"},
+{category:"Tech",title:"Can someone help me set up a simple website?",detail:"It's for a local community project.",when:"1 hr ago"}
+];
+const translations={
+en:{eyebrow:"A little help can go a long way",headline:'What do you<br><em>need today?</em>',subhead:"Find someone who can help — or share a skill the world needs.",searchPlaceholder:"Try “design a logo” or “learn English”",search:"Search",discover:"DISCOVER",nearYou:"People ready to help",viewAll:"View all ↗",yourSkill:"YOUR SKILL MATTERS",bannerTitle:"You can be someone's answer.",bannerCopy:"Offer what you know. Meet people who need it.",offerSkill:"Offer a skill ↗",community:"COMMUNITY BOARD",freshRequests:"Fresh requests",postRequest:"＋ Post a request",home:"Home",explore:"Explore",requests:"Requests",profile:"Profile"},
+fr:{eyebrow:"Un petit coup de main peut tout changer",headline:'De quoi avez-vous<br><em>besoin aujourd’hui ?</em>',subhead:"Trouvez la bonne personne ou partagez un talent utile.",searchPlaceholder:"Ex. créer un logo ou apprendre l’anglais",search:"Chercher",discover:"DÉCOUVRIR",nearYou:"Des personnes prêtes à aider",viewAll:"Tout voir ↗",yourSkill:"VOTRE TALENT COMPTE",bannerTitle:"Vous pouvez être la solution de quelqu’un.",bannerCopy:"Partagez vos compétences avec ceux qui en ont besoin.",offerSkill:"Proposer un talent ↗",community:"ESPACE COMMUNAUTAIRE",freshRequests:"Demandes récentes",postRequest:"＋ Publier",home:"Accueil",explore:"Explorer",requests:"Demandes",profile:"Profil"},
+ar:{eyebrow:"مساعدة صغيرة قد تصنع فرقاً كبيراً",headline:'ما الذي<br><em>تحتاجه اليوم؟</em>',subhead:"اعثر على من يساعدك، أو شارك مهارة يحتاجها العالم.",searchPlaceholder:"مثلاً: تصميم شعار أو تعلم الإنجليزية",search:"بحث",discover:"اكتشف",nearYou:"أشخاص مستعدون للمساعدة",viewAll:"عرض الكل ↗",yourSkill:"مهارتك مهمة",bannerTitle:"قد تكون أنت الحل لشخص ما.",bannerCopy:"شارك ما تعرفه مع من يحتاج إليه.",offerSkill:"اعرض مهارة ↗",community:"لوحة المجتمع",freshRequests:"طلبات جديدة",postRequest:"＋ أضف طلباً",home:"الرئيسية",explore:"استكشف",requests:"الطلبات",profile:"حسابي"}
+};
+function renderPeople(filter="All",query=""){const grid=$("#peopleGrid");const q=query.toLowerCase();const items=people.filter(p=>(filter==="All"||p.category===filter||filter==="Tech"&&p.category==="Tech")&&(!q||[p.name,p.role,p.city,p.title,p.desc,p.category].join(" ").toLowerCase().includes(q)));grid.innerHTML=items.length?items.map(p=>`<article class="person-card"><div class="person-top"><div class="person-avatar">${p.initial}</div><div><div class="person-name">${p.name}</div><div class="person-meta">${p.role} · ${p.city}</div></div><span class="verified">✓</span></div><h3>${p.title}</h3><p>${p.desc}</p><div class="card-bottom"><span>★ ${p.rating} · ${p.price}</span><button data-connect="${p.name}">Connect ↗</button></div></article>`).join(""):'<div class="empty">No matches yet. Try another search or category.</div>';}
+function renderRequests(){const list=$("#requestList");list.innerHTML=requests.map(r=>`<article class="request-card"><span class="cat">${r.category}</span><h3>${escapeHtml(r.title)}</h3><p>${escapeHtml(r.detail||"Open to helpful suggestions and connections.")}</p><small>${r.when} · Demo community post</small></article>`).join("");}
+function escapeHtml(s=""){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400);}
+function openModal(mode="request"){const offer=mode==="offer";$("#modalTitle").textContent=offer?"What can you help with?":"What do you need?";$("#modalCopy").textContent=offer?"Share a skill or service you can offer.":"Tell the community what you're looking for.";$("#modalKicker").textContent=offer?"OFFER A SKILL":"MAKE A CONNECTION";$("#requestTitle").placeholder=offer?"e.g. I can help design a logo":"e.g. Help me improve my CV";$("#requestForm").dataset.mode=mode;$("#modal").hidden=false;$("#requestTitle").focus();}
+function closeModal(){$("#modal").hidden=true;}
+$("#searchBtn").addEventListener("click",()=>renderPeople("All",$("#searchInput").value.trim()));
+$("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")renderPeople("All",e.target.value.trim())});
+document.querySelectorAll(".tag").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.query;$("#searchInput").value=v;renderPeople("All",v)}));
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderPeople(b.dataset.filter)});
+$("#peopleGrid").addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)toast("Connection flow is coming in the next build.");});
+["postTop","navCreate"].forEach(id=>$("#"+id).addEventListener("click",()=>openModal("request")));
+$("#offerBtn").addEventListener("click",()=>openModal("offer"));
+$("#closeModal").addEventListener("click",closeModal);
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+$("#requestForm").addEventListener("submit",e=>{e.preventDefault();const mode=e.currentTarget.dataset.mode;requests.unshift({category:$("#requestCategory").value,title:$("#requestTitle").value.trim(),detail:$("#requestDetails").value.trim(),when:"Just now"});renderRequests();closeModal();e.currentTarget.reset();toast(mode==="offer"?"Your demo offer was added.":"Your demo request was added.");});
+$("#language").addEventListener("change",e=>{const lang=e.target.value;const t=translations[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});document.querySelectorAll("[data-placeholder]").forEach(el=>{const k=el.dataset.placeholder;if(t[k])el.placeholder=t[k]});});
+$("#seeAll").addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter==="All"));renderPeople()});
+$("#profileBtn").addEventListener("click",()=>toast("Profiles and sign-in arrive in the next build."));
+$("#navProfile").addEventListener("click",()=>toast("Profiles and sign-in arrive in the next build."));
+renderPeople();renderRequests();
