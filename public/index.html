@@ -2,33 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><meta name="description" content="Find the right person to help, or share what you can do.">
+<meta name="theme-color" content="#101827"><meta name="description" content="Find trusted people to help, or share a skill the world needs.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/theme.css">
-<title>Working title — Find your people</title>
+<title>Global Help — Find your people</title>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" aria-label="Home"><span class="brand-mark">✳</span><span id="brandName">WORKING TITLE</span></a>
-  <div class="top-actions"><select id="language" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">عربي</option></select><button class="avatar" id="profileBtn" aria-label="Profile">U</button></div>
+  <a class="brand" href="/" aria-label="Home"><span class="brand-mark">✳</span><span id="brandName">GLOBAL HELP</span></a>
+  <div class="top-actions"><select id="language" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">عربي</option></select><button class="avatar" id="profileBtn" aria-label="Account">?</button></div>
 </header>
 <main>
 <section class="hero">
-  <div class="eyebrow"><span class="pulse"></span><span data-i18n="eyebrow">A little help can go a long way</span></div>
-  <h1 data-i18n="headline">What do you<br><em>need today?</em></h1>
-  <p class="hero-copy" data-i18n="subhead">Find someone who can help — or share a skill the world needs.</p>
-  <div class="searchbox"><span>⌕</span><input id="searchInput" data-placeholder="searchPlaceholder" placeholder="Try “design a logo” or “learn English”"><button id="searchBtn" data-i18n="search">Search</button></div>
-  <div class="quick-tags"><button class="tag" data-query="Design">✦ Design</button><button class="tag" data-query="Learning">◎ Learning</button><button class="tag" data-query="Tech help">⌘ Tech help</button><button class="tag" data-query="Local services">⌂ Local services</button></div>
+  <div class="eyebrow"><span class="pulse"></span><span>A little help can go a long way</span></div>
+  <h1>What do you<br><em>need today?</em></h1>
+  <p class="hero-copy">Find someone who can help — or share a skill the world needs.</p>
+  <div class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Try “design a logo” or “learn English”"><button id="searchBtn">Search</button></div>
+  <div class="quick-tags"><button class="tag" data-query="Design">✦ Design</button><button class="tag" data-query="Learning">Learning</button><button class="tag" data-query="Tech">⌘ Tech help</button><button class="tag" data-query="Everyday">Local services</button></div>
 </section>
-<section class="section-head"><div><span class="section-kicker" data-i18n="discover">DISCOVER</span><h2 data-i18n="nearYou">People ready to help</h2></div><button class="text-btn" id="seeAll" data-i18n="viewAll">View all ↗</button></section>
-<div class="filters" id="filters"><button class="filter active" data-filter="All">For you</button><button class="filter" data-filter="Design">Design</button><button class="filter" data-filter="Learning">Learning</button><button class="filter" data-filter="Tech">Tech</button><button class="filter" data-filter="Everyday">Everyday</button></div>
+<section class="section-head"><div><span class="section-kicker">DISCOVER</span><h2>People ready to help</h2></div><button class="text-btn" id="seeAll">View all ↗</button></section>
+<div class="filters" id="filters"><button class="filter active" data-filter="All">For you</button><button class="filter" data-filter="Design">Design</button><button class="filter" data-filter="Learning">Learning</button><button class="filter" data-filter="Tech">Tech</button><button class="filter" data-filter="Everyday">Everyday</button><button class="filter" data-filter="Business">Business</button></div>
 <section class="people-grid" id="peopleGrid" aria-live="polite"></section>
-<section class="join-banner"><div><span class="section-kicker light" data-i18n="yourSkill">YOUR SKILL MATTERS</span><h2 data-i18n="bannerTitle">You can be someone's answer.</h2><p data-i18n="bannerCopy">Offer what you know. Meet people who need it.</p></div><button class="button-light" id="offerBtn" data-i18n="offerSkill">Offer a skill <span>↗</span></button></section>
-<section class="section-head requests-head"><div><span class="section-kicker" data-i18n="community">COMMUNITY BOARD</span><h2 data-i18n="freshRequests">Fresh requests</h2></div><button class="primary small" id="postTop" data-i18n="postRequest">＋ Post a request</button></section>
+<section class="join-banner"><div><span class="section-kicker light">YOUR SKILL MATTERS</span><h2>You can be someone's answer.</h2><p>Offer what you know. Meet people who need it.</p></div><button class="button-light" id="offerBtn">Offer a skill ↗</button></section>
+<section class="section-head requests-head"><div><span class="section-kicker">COMMUNITY BOARD</span><h2>Fresh requests</h2></div><button class="primary small" id="postTop">＋ Post a request</button></section>
 <section class="request-list" id="requestList"></section>
+<section class="section-head"><div><span class="section-kicker">YOUR SPACE</span><h2>Messages & account</h2></div><button class="text-btn" id="inboxBtn">Open inbox ↗</button></section>
+<section class="account-strip" id="accountStrip"><p>Sign in to publish, save listings and message people.</p><a class="primary" href="/login">Create account / Sign in</a></section>
+<section id="inboxSection" hidden><div class="inbox-layout"><div id="conversationList"></div><div id="messagePanel"><p class="empty">Choose a conversation to read messages.</p></div></div></section>
 </main>
-<nav class="bottom-nav"><a class="nav-item active" href="#"><span>⌂</span><small data-i18n="home">Home</small></a><a class="nav-item" href="#peopleGrid"><span>⌕</span><small data-i18n="explore">Explore</small></a><button class="nav-create" id="navCreate">＋</button><a class="nav-item" href="#requestList"><span>▤</span><small data-i18n="requests">Requests</small></a><button class="nav-item" id="navProfile"><span>◯</span><small data-i18n="profile">Profile</small></button></nav>
-<div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="Close">×</button><span class="section-kicker" id="modalKicker">MAKE A CONNECTION</span><h2 id="modalTitle">What do you need?</h2><p class="modal-copy" id="modalCopy">Tell the community what you're looking for.</p><form id="requestForm"><label for="requestTitle">Your request</label><input id="requestTitle" maxlength="100" required placeholder="e.g. Help me improve my CV"><label for="requestCategory">Category</label><select id="requestCategory"><option>Learning</option><option>Design</option><option>Tech</option><option>Everyday</option><option>Business</option></select><label for="requestDetails">A little more detail</label><textarea id="requestDetails" maxlength="500" rows="3" placeholder="What would a helpful answer look like?"></textarea><button class="primary submit" type="submit">Post request <span>↗</span></button></form><p class="demo-note">Demo preview: requests are saved only in this browser.</p></section></div>
+<nav class="bottom-nav"><a class="nav-item active" href="/"><span>⌂</span><small>Home</small></a><a class="nav-item" href="#peopleGrid"><span>⌕</span><small>Explore</small></a><button class="nav-create" id="navCreate">＋</button><a class="nav-item" href="#requestList"><span>▤</span><small>Requests</small></a><button class="nav-item" id="navProfile"><span>◯</span><small>Profile</small></button></nav>
+<div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="Close">×</button><span class="section-kicker" id="modalKicker">MAKE A CONNECTION</span><h2 id="modalTitle">Create a post</h2><p class="modal-copy" id="modalCopy">Share what you need or what you can offer.</p><form id="dynamicForm"></form><p class="demo-note" id="modalNote">Your content is stored securely in your account.</p></section></div>
 <div class="toast" id="toast" role="status"></div>
-<footer><span>✳ <b id="footerBrand">WORKING TITLE</b></span><span>Built to bring people together · Prototype v0.1</span></footer>
+<footer><span>✳ <b>GLOBAL HELP</b></span><span>Built to bring people together · Early access</span></footer>
 <script src="/app.js"></script>
 </body></html>

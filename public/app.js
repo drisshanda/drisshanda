@@ -1,40 +1,72 @@
-const $=s=>document.querySelector(s);
-const people=[
-{name:"Maya R.",initial:"M",role:"Brand designer",city:"Casablanca · Morocco",category:"Design",title:"Make your idea look unforgettable",desc:"Logos, visual identities and social media kits for early-stage ideas.",rating:"4.9",price:"From $15",tone:""},
-{name:"Youssef A.",initial:"Y",role:"Language partner",city:"Rabat · Morocco",category:"Learning",title:"Practice English with confidence",desc:"Friendly conversation sessions for beginners and intermediate learners.",rating:"5.0",price:"Free intro"},
-{name:"Lina K.",initial:"L",role:"Web developer",city:"Tunis · Tunisia",category:"Tech",title:"Bring your website idea to life",desc:"Landing pages, small business websites and practical tech guidance.",rating:"4.8",price:"From $25"},
-{name:"Adam S.",initial:"A",role:"Career mentor",city:"Remote · Global",category:"Everyday",title:"Make your CV stand out",desc:"Clear feedback on CVs, LinkedIn profiles and interview preparation.",rating:"4.9",price:"From $10"},
-{name:"Sara B.",initial:"S",role:"Math tutor",city:"Marrakesh · Morocco",category:"Learning",title:"Math made easier, one step at a time",desc:"Patient online tutoring for school and university students.",rating:"5.0",price:"From $8"},
-{name:"Noah D.",initial:"N",role:"No-code builder",city:"Remote · Global",category:"Tech",title:"Turn a rough idea into a prototype",desc:"Guidance with no-code tools, MVP planning and product thinking.",rating:"4.9",price:"From $20"}
-];
-let requests=[
-{category:"Learning",title:"Looking for a French conversation partner",detail:"I'd love to practice twice a week online.",when:"12 min ago"},
-{category:"Design",title:"Need feedback on a small business logo",detail:"A quick second opinion before I launch.",when:"38 min ago"},
-{category:"Tech",title:"Can someone help me set up a simple website?",detail:"It's for a local community project.",when:"1 hr ago"}
-];
-const translations={
-en:{eyebrow:"A little help can go a long way",headline:'What do you<br><em>need today?</em>',subhead:"Find someone who can help — or share a skill the world needs.",searchPlaceholder:"Try “design a logo” or “learn English”",search:"Search",discover:"DISCOVER",nearYou:"People ready to help",viewAll:"View all ↗",yourSkill:"YOUR SKILL MATTERS",bannerTitle:"You can be someone's answer.",bannerCopy:"Offer what you know. Meet people who need it.",offerSkill:"Offer a skill ↗",community:"COMMUNITY BOARD",freshRequests:"Fresh requests",postRequest:"＋ Post a request",home:"Home",explore:"Explore",requests:"Requests",profile:"Profile"},
-fr:{eyebrow:"Un petit coup de main peut tout changer",headline:'De quoi avez-vous<br><em>besoin aujourd’hui ?</em>',subhead:"Trouvez la bonne personne ou partagez un talent utile.",searchPlaceholder:"Ex. créer un logo ou apprendre l’anglais",search:"Chercher",discover:"DÉCOUVRIR",nearYou:"Des personnes prêtes à aider",viewAll:"Tout voir ↗",yourSkill:"VOTRE TALENT COMPTE",bannerTitle:"Vous pouvez être la solution de quelqu’un.",bannerCopy:"Partagez vos compétences avec ceux qui en ont besoin.",offerSkill:"Proposer un talent ↗",community:"ESPACE COMMUNAUTAIRE",freshRequests:"Demandes récentes",postRequest:"＋ Publier",home:"Accueil",explore:"Explorer",requests:"Demandes",profile:"Profil"},
-ar:{eyebrow:"مساعدة صغيرة قد تصنع فرقاً كبيراً",headline:'ما الذي<br><em>تحتاجه اليوم؟</em>',subhead:"اعثر على من يساعدك، أو شارك مهارة يحتاجها العالم.",searchPlaceholder:"مثلاً: تصميم شعار أو تعلم الإنجليزية",search:"بحث",discover:"اكتشف",nearYou:"أشخاص مستعدون للمساعدة",viewAll:"عرض الكل ↗",yourSkill:"مهارتك مهمة",bannerTitle:"قد تكون أنت الحل لشخص ما.",bannerCopy:"شارك ما تعرفه مع من يحتاج إليه.",offerSkill:"اعرض مهارة ↗",community:"لوحة المجتمع",freshRequests:"طلبات جديدة",postRequest:"＋ أضف طلباً",home:"الرئيسية",explore:"استكشف",requests:"الطلبات",profile:"حسابي"}
-};
-function renderPeople(filter="All",query=""){const grid=$("#peopleGrid");const q=query.toLowerCase();const items=people.filter(p=>(filter==="All"||p.category===filter||filter==="Tech"&&p.category==="Tech")&&(!q||[p.name,p.role,p.city,p.title,p.desc,p.category].join(" ").toLowerCase().includes(q)));grid.innerHTML=items.length?items.map(p=>`<article class="person-card"><div class="person-top"><div class="person-avatar">${p.initial}</div><div><div class="person-name">${p.name}</div><div class="person-meta">${p.role} · ${p.city}</div></div><span class="verified">✓</span></div><h3>${p.title}</h3><p>${p.desc}</p><div class="card-bottom"><span>★ ${p.rating} · ${p.price}</span><button data-connect="${p.name}">Connect ↗</button></div></article>`).join(""):'<div class="empty">No matches yet. Try another search or category.</div>';}
-function renderRequests(){const list=$("#requestList");list.innerHTML=requests.map(r=>`<article class="request-card"><span class="cat">${r.category}</span><h3>${escapeHtml(r.title)}</h3><p>${escapeHtml(r.detail||"Open to helpful suggestions and connections.")}</p><small>${r.when} · Demo community post</small></article>`).join("");}
-function escapeHtml(s=""){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400);}
-function openModal(mode="request"){const offer=mode==="offer";$("#modalTitle").textContent=offer?"What can you help with?":"What do you need?";$("#modalCopy").textContent=offer?"Share a skill or service you can offer.":"Tell the community what you're looking for.";$("#modalKicker").textContent=offer?"OFFER A SKILL":"MAKE A CONNECTION";$("#requestTitle").placeholder=offer?"e.g. I can help design a logo":"e.g. Help me improve my CV";$("#requestForm").dataset.mode=mode;$("#modal").hidden=false;$("#requestTitle").focus();}
-function closeModal(){$("#modal").hidden=true;}
-$("#searchBtn").addEventListener("click",()=>renderPeople("All",$("#searchInput").value.trim()));
-$("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")renderPeople("All",e.target.value.trim())});
-document.querySelectorAll(".tag").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.query;$("#searchInput").value=v;renderPeople("All",v)}));
-$("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderPeople(b.dataset.filter)});
-$("#peopleGrid").addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)toast("Connection flow is coming in the next build.");});
-["postTop","navCreate"].forEach(id=>$("#"+id).addEventListener("click",()=>openModal("request")));
-$("#offerBtn").addEventListener("click",()=>openModal("offer"));
-$("#closeModal").addEventListener("click",closeModal);
-$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
-$("#requestForm").addEventListener("submit",e=>{e.preventDefault();const mode=e.currentTarget.dataset.mode;requests.unshift({category:$("#requestCategory").value,title:$("#requestTitle").value.trim(),detail:$("#requestDetails").value.trim(),when:"Just now"});renderRequests();closeModal();e.currentTarget.reset();toast(mode==="offer"?"Your demo offer was added.":"Your demo request was added.");});
-$("#language").addEventListener("change",e=>{const lang=e.target.value;const t=translations[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});document.querySelectorAll("[data-placeholder]").forEach(el=>{const k=el.dataset.placeholder;if(t[k])el.placeholder=t[k]});});
-$("#seeAll").addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter==="All"));renderPeople()});
-$("#profileBtn").addEventListener("click",()=>toast("Profiles and sign-in arrive in the next build."));
-$("#navProfile").addEventListener("click",()=>toast("Profiles and sign-in arrive in the next build."));
-renderPeople();renderRequests();
+const $ = s => document.querySelector(s);
+let currentUser = null, currentFilter = 'All', activeConversation = null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, options={}) {
+  const r = await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || (r.status===401?'Please sign in first.':'Something went wrong.'));
+  return data;
+}
+function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function showModal(title,copy,fields,submitText,handler){
+  $('#modalTitle').textContent=title;$('#modalCopy').textContent=copy;
+  const form=$('#dynamicForm');form.innerHTML=fields;
+  $('#modal').hidden=false;
+  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{const values=Object.fromEntries(new FormData(form));await handler(values);$('#modal').hidden=true;form.reset();}catch(err){toast(err.message);}finally{btn.disabled=false;}};
+}
+function requireLogin(){if(!currentUser){location.href='/login?next='+encodeURIComponent('/');return false;}return true;}
+async function loadPeople(){
+  const params=new URLSearchParams();if($('#searchInput').value.trim())params.set('q',$('#searchInput').value.trim());if(currentFilter!=='All')params.set('category',currentFilter);
+  const grid=$('#peopleGrid');grid.innerHTML='<div class="empty">Loading listings…</div>';
+  try{const {listings}=await api('/api/listings?'+params);grid.innerHTML=listings.length?listings.map(l=>`<article class="person-card"><div class="person-top"><div class="person-avatar">${esc((l.display_name||'?').slice(0,1).toUpperCase())}</div><div><div class="person-name">${esc(l.display_name)}</div><div class="person-meta">${esc(l.city||'')} ${l.country?'· '+esc(l.country):''}</div></div><span class="verified">★ ${Number(l.rating||0).toFixed(1)}</span></div><h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><div class="card-bottom"><span>${esc(l.category)} · ${l.price_amount===null?'Negotiable':esc(l.price_amount)+' '+esc(l.price_currency)}</span><button data-connect="${l.id}">Connect ↗</button></div><button class="save-btn" data-save="${l.id}" aria-label="Save listing">♡ Save</button></article>`).join(''):'<div class="empty">No listings yet. Be the first to offer a skill.</div>';}
+  catch(e){grid.innerHTML='<div class="empty">Could not load listings. Please refresh.</div>';}
+}
+async function loadRequests(){
+  try{const {requests}=await api('/api/requests');$('#requestList').innerHTML=requests.length?requests.map(r=>`<article class="request-card"><span class="cat">${esc(r.category)}</span><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p><small>${esc(r.display_name)} · ${new Date(r.created_at).toLocaleDateString()}</small></article>`).join(''):'<div class="empty">No open requests yet.</div>';}
+  catch(e){$('#requestList').innerHTML='<div class="empty">Could not load requests.</div>';}
+}
+function postForm(mode){
+ const offer=mode==='offer';
+ showModal(offer?'Offer a skill':'Post a help request',offer?'Describe the service you can provide.':'Tell the community what help you need.',
+ `<label>Title</label><input name="title" required minlength="4" maxlength="100" placeholder="${offer?'e.g. I can design a logo':'e.g. Help me improve my CV'}"><label>Description</label><textarea name="description" rows="4" maxlength="1500" placeholder="Add useful details"></textarea><label>Category</label><select name="category" required><option>Design</option><option>Learning</option><option>Tech</option><option>Everyday</option><option>Business</option><option>Home</option><option>Transport</option><option>Other</option></select>${offer?'<label>Price amount (leave blank if negotiable)</label><input name="price_amount" type="number" min="0" step="0.01"><label>Currency</label><select name="price_currency"><option>USD</option><option>MAD</option><option>EUR</option><option>GBP</option></select>':''}<label>City</label><input name="city" maxlength="80"><label>Country</label><input name="country" maxlength="80"><button class="primary submit" type="submit">${offer?'Publish service':'Publish request'} ↗</button>`,
+ offer?'Publish service':'Publish request',async v=>{await api(offer?'/api/listings/create':'/api/requests/create',{method:'POST',body:JSON.stringify(v)});toast('Published successfully.');await (offer?loadPeople():loadRequests());});
+}
+async function loadAccount(){
+ try{const s=await window.hatchable.auth.getSession();currentUser=s&&s.user||null;}catch(e){currentUser=null;}
+ const strip=$('#accountStrip');
+ if(currentUser){strip.innerHTML=`<p>Signed in as <b>${esc(currentUser.email)}</b></p><div class="account-actions"><button class="primary" id="editProfile">Edit profile</button><button class="text-btn" id="signOut">Sign out</button></div>`;$('#profileBtn').textContent=(currentUser.email||'U').slice(0,1).toUpperCase();$('#editProfile').onclick=editProfile;$('#signOut').onclick=async()=>{await window.hatchable.auth.signOut();location.reload();};}
+ else{strip.innerHTML='<p>Sign in to publish, save listings and message people.</p><a class="primary" href="/login">Create account / Sign in</a>';$('#profileBtn').textContent='?';}
+}
+async function editProfile(){
+ if(!requireLogin())return;
+ let p={};try{p=(await api('/api/profile')).profile||{};}catch(e){}
+ showModal('Your profile','A clear profile helps people trust your offer.',`<label>Display name</label><input name="display_name" required minlength="2" maxlength="80" value="${esc(p.display_name||'')}"><label>Username (public)</label><input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="${esc(p.username||'')}"><label>About you</label><textarea name="bio" maxlength="500" rows="3">${esc(p.bio||'')}</textarea><label>City</label><input name="city" maxlength="80" value="${esc(p.city||'')}"><label>Country</label><input name="country" maxlength="80" value="${esc(p.country||'')}"><button class="primary submit" type="submit">Save profile</button>`,'Save profile',async v=>{await api('/api/profile',{method:'PUT',body:JSON.stringify(v)});toast('Profile saved.');});
+}
+async function connect(id){
+ if(!requireLogin())return;
+ try{const {conversation}=await api('/api/conversations',{method:'POST',body:JSON.stringify({listing_id:Number(id)})});await loadInbox();openConversation(conversation.id);$('#inboxSection').hidden=false;$('#inboxSection').scrollIntoView({behavior:'smooth'});}catch(e){toast(e.message);}
+}
+async function loadInbox(){
+ if(!requireLogin())return;
+ const {conversations}=await api('/api/conversations');$('#conversationList').innerHTML=conversations.length?conversations.map(c=>`<button class="conversation-item" data-conversation="${c.id}"><b>${esc(c.other_name)}</b><small>${esc(c.last_message||'Start a conversation')}</small></button>`).join(''):'<p class="empty">No conversations yet.</p>';
+}
+async function openConversation(id){
+ activeConversation=id;const {messages}=await api('/api/messages?conversation_id='+id);
+ $('#messagePanel').innerHTML=`<div class="message-list">${messages.map(m=>`<div class="message-bubble ${m.sender_id===currentUser.id?'mine':''}">${esc(m.body)}<small>${new Date(m.created_at).toLocaleString()}</small></div>`).join('')}</div><form id="sendMessage"><input name="body" required maxlength="2000" placeholder="Write a message…"><button class="primary">Send</button></form>`;
+ $('#sendMessage').onsubmit=async e=>{e.preventDefault();const body=new FormData(e.currentTarget).get('body');try{await api('/api/messages',{method:'POST',body:JSON.stringify({conversation_id:id,body})});await openConversation(id);}catch(err){toast(err.message);}};
+}
+$('#searchBtn').onclick=loadPeople;$('#searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')loadPeople();});
+document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>{$('#searchInput').value=b.dataset.query;loadPeople();});
+$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;currentFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));loadPeople();};
+$('#peopleGrid').onclick=async e=>{const c=e.target.closest('[data-connect]'),s=e.target.closest('[data-save]');if(c)connect(c.dataset.connect);if(s){if(!requireLogin())return;try{await api('/api/favorites',{method:'POST',body:JSON.stringify({listing_id:Number(s.dataset.save)})});toast('Saved to your favorites.');}catch(err){toast(err.message);}}};
+$('#requestList').onclick=e=>{const b=e.target.closest('[data-report]');if(b)toast('Report option will be available in the next moderation update.');};
+['postTop','navCreate'].forEach(id=>$('#'+id).onclick=()=>postForm('request'));
+$('#offerBtn').onclick=()=>postForm('offer');
+$('#profileBtn').onclick=()=>currentUser?editProfile():location.href='/login';
+$('#navProfile').onclick=()=>currentUser?editProfile():location.href='/login';
+$('#closeModal').onclick=()=>$('#modal').hidden=true;
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true;};
+$('#seeAll').onclick=()=>{currentFilter='All';document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='All'));loadPeople();};
+$('#inboxBtn').onclick=async()=>{if(!requireLogin())return;try{await loadInbox();$('#inboxSection').hidden=false;$('#inboxSection').scrollIntoView({behavior:'smooth'});}catch(e){toast(e.message);}};
+$('#conversationList').onclick=e=>{const b=e.target.closest('[data-conversation]');if(b)openConversation(Number(b.dataset.conversation));};
+(async()=>{await loadAccount();await Promise.all([loadPeople(),loadRequests()]);})();

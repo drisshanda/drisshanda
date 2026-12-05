@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="/theme.css"><title>Sign in · Global Help</title><style>
+body{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--paper)}main{width:min(100%,420px);background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px}h1{font:800 30px Manrope;margin:8px 0}p{color:var(--muted);font-size:13px;line-height:1.6}form{display:grid;gap:12px;margin-top:22px}input{width:100%;padding:14px;border:1px solid var(--line);border-radius:10px;font:inherit}button{border:0;border-radius:11px;padding:14px;background:var(--violet);color:white;font-weight:800;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#f1efff;color:var(--violet)}.msg{min-height:22px;color:var(--muted)}.back{display:block;margin-top:14px;color:var(--violet);font-size:13px;text-decoration:none}
+</style></head><body><main><a class="brand" href="/"><span class="brand-mark">✳</span><span>GLOBAL HELP</span></a><h1 id="heading">Welcome back.</h1><p id="sub">Sign in or create your free account with your email. We'll send you a one-time code.</p><form id="form"><input id="email" type="email" autocomplete="username webauthn" placeholder="you@example.com" required><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" hidden><button id="submit">Continue with email</button></form><section id="passkey" hidden><p>Your account is ready. Add a passkey to sign in next time with your device's fingerprint, face or screen lock.</p><button id="add" type="button">Add a passkey</button><button id="skip" type="button" class="secondary">Not now</button></section><p class="msg" id="msg" role="status" aria-live="polite"></p><a class="back" href="/">← Back to marketplace</a></main><script>
+(function(){
+ const A=window.hatchable&&window.hatchable.auth, form=document.querySelector('#form'),email=document.querySelector('#email'),code=document.querySelector('#code'),submit=document.querySelector('#submit'),msg=document.querySelector('#msg'),passkey=document.querySelector('#passkey');
+ let step='email',hasPasskey=false;
+ function say(s){msg.textContent=s||'';}
+ function next(){const n=new URLSearchParams(location.search).get('next')||'/';return n.startsWith('/')&&!n.startsWith('//')&&!n.includes('\\')?n:'/';}
+ function finish(){location.replace(next());}
+ if(!A){say('Sign-in is unavailable. Refresh the page.');submit.disabled=true;return;}
+ A.getSession().then(s=>{if(s&&s.user)finish();}).catch(()=>{});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();submit.disabled=true;say('');
+  try{
+   if(step==='email'){
+    const r=await A.startLogin({email:email.value.trim()});hasPasskey=!!r.has_passkey;
+    if(hasPasskey&&A.supportsPasskeys()){try{const p=await A.signInWithPasskey({email:email.value.trim()});if(p&&p.user){finish();return;}}catch(e){}}
+    step='code';code.hidden=false;code.required=true;submit.textContent='Verify code';say('A six-digit code was sent to your email. It expires in 10 minutes.');code.focus();
+   }else{
+    const d=await A.verifyCode({email:email.value.trim(),code:code.value.trim()});
+    if(d&&d.user&&!hasPasskey&&A.supportsPasskeys()&&localStorage.getItem('gh_passkey_declined')!=='1'){form.hidden=true;passkey.hidden=false;}else finish();
+   }
+  }catch(err){say(err.message||'Something went wrong. Please try again.');}
+  finally{submit.disabled=false;}
+ });
+ document.querySelector('#add').onclick=async()=>{try{await A.registerPasskey();}catch(e){}finish();};
+ document.querySelector('#skip').onclick=()=>{localStorage.setItem('gh_passkey_declined','1');finish();};
+ email.focus();
+})();
+</script></body></html>
