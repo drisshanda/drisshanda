@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Sitemap: https://global-help.hatchable.site/sitemap.xml
