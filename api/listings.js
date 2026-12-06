@@ -1,4 +1,4 @@
-import { db, auth } from 'hatchable';
+import { db, auth, storage } from 'hatchable';
 export const access = 'public';
 export const methods = ['GET'];
 export default async function (req, res) {
@@ -10,8 +10,9 @@ export default async function (req, res) {
   if (q) { values.push('%' + q + '%'); where += ' AND (l.title ILIKE $' + values.length + ' OR l.description ILIKE $' + values.length + ' OR p.display_name ILIKE $' + values.length + ')'; }
   if (category && category !== 'All') { values.push(category); where += ' AND l.category = $' + values.length; }
   const result = await db.query(
-    'SELECT l.id,l.user_id,l.title,l.description,l.category,l.price_amount,l.price_currency,l.price_type,l.city,l.country,l.created_at,COALESCE(p.display_name,\'Community member\') AS display_name,COALESCE(p.username,\'\') AS username,COALESCE((SELECT round(avg(r.rating)::numeric,1) FROM reviews r WHERE r.reviewee_id=l.user_id),0) AS rating FROM listings l LEFT JOIN profiles p ON p.user_id=l.user_id WHERE ' + where + ' ORDER BY l.created_at DESC LIMIT 60',
+    'SELECT l.id,l.user_id,l.title,l.description,l.category,l.price_amount,l.price_currency,l.price_type,l.city,l.country,l.image_keys,l.created_at,COALESCE(p.display_name,\'Community member\') AS display_name,COALESCE(p.username,\'\') AS username,COALESCE((SELECT round(avg(r.rating)::numeric,1) FROM reviews r WHERE r.reviewee_id=l.user_id),0) AS rating FROM listings l LEFT JOIN profiles p ON p.user_id=l.user_id WHERE ' + where + ' ORDER BY l.created_at DESC LIMIT 60',
     values
   );
-  return res.json({ listings: result.rows, signedIn: !!viewer });
+  const listings = await Promise.all(result.rows.map(async l => ({...l, images: await Promise.all((l.image_keys||[]).map(key=>storage.url(key)))})));
+  return res.json({ listings, signedIn: !!viewer });
 }
