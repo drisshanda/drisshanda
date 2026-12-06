@@ -26,6 +26,15 @@ async function loadRequests(){
   try{const {requests}=await api('/api/requests');$('#requestList').innerHTML=requests.length?requests.map(r=>`<article class="request-card"><span class="cat">${esc(r.category)}</span><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p><small>${esc(r.display_name)} · ${new Date(r.created_at).toLocaleDateString()}</small>${r.is_owner?`<button class="request-delete" data-delete-request="${r.id}" type="button">Delete my request</button>`:''}</article>`).join(''):'<div class="empty">No open requests yet.</div>';}
   catch(e){$('#requestList').innerHTML='<div class="empty">Could not load requests.</div>';}
 }
+async function loadMyPosts(){
+ const host=$('#myPostsList');if(!currentUser){host.innerHTML='<p class="empty">Sign in to see and manage your ads.</p>';return;}
+ host.innerHTML='<p class="empty">Loading your ads…</p>';
+ try{
+  const data=await api('/api/my-posts');
+  const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',kindLabel:'Service ad',price:priceLabel(x)})),...(data.requests||[]).map(x=>({...x,kind:'request',kindLabel:'Help request',price:''}))];
+  host.innerHTML=items.length?items.map(x=>`<article class="my-post-card"><div><span class="cat">${esc(x.kindLabel)} · ${esc(x.category)}</span><h3>${esc(x.title)}</h3><small>${new Date(x.created_at).toLocaleDateString()} ${x.price?' · '+esc(x.price):''}</small></div><button class="request-delete" type="button" data-my-delete="${x.id}" data-my-type="${x.kind}">Delete ad</button></article>`).join(''):'<p class="empty">You have not published any ads or requests yet.</p>';
+ }catch(e){host.innerHTML='<p class="empty">Could not load your ads. Please sign in again and refresh.</p>';toast(e.message);}
+}
 function postForm(mode){
  const offer=mode==='offer';
  showModal(offer?'Offer a skill':'Post a help request',offer?'Describe the service you can provide.':'Tell the community what help you need.',
@@ -60,7 +69,9 @@ $('#searchBtn').onclick=loadPeople;$('#searchInput').addEventListener('keydown',
 document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>{$('#searchInput').value=b.dataset.query;loadPeople();});
 $('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;currentFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));loadPeople();};
 $('#peopleGrid').onclick=async e=>{const c=e.target.closest('[data-connect]'),s=e.target.closest('[data-save]');if(c)connect(c.dataset.connect);if(s){if(!requireLogin())return;try{await api('/api/favorites',{method:'POST',body:JSON.stringify({listing_id:Number(s.dataset.save)})});toast('Saved to your favorites.');}catch(err){toast(err.message);}}};
-$('#requestList').onclick=async e=>{const b=e.target.closest('[data-delete-request]');if(!b)return;if(!requireLogin())return;if(!confirm('Delete this help request? This cannot be undone.'))return;b.disabled=true;try{await api('/api/requests/delete',{method:'POST',body:JSON.stringify({id:Number(b.dataset.deleteRequest)})});toast('Your request was deleted.');await loadRequests();}catch(err){toast(err.message);b.disabled=false;}};
+$('#requestList').onclick=async e=>{const b=e.target.closest('[data-delete-request]');if(!b)return;if(!requireLogin())return;if(!confirm('Delete this help request? This cannot be undone.'))return;b.disabled=true;try{await api('/api/requests/delete',{method:'POST',body:JSON.stringify({id:Number(b.dataset.deleteRequest),type:'request'})});toast('Your request was deleted.');await loadRequests();await loadMyPosts();}catch(err){toast(err.message);b.disabled=false;}};
+$('#myPostsList').onclick=async e=>{const b=e.target.closest('[data-my-delete]');if(!b)return;if(!requireLogin())return;if(!confirm('Delete this ad? This cannot be undone.'))return;b.disabled=true;try{await api('/api/requests/delete',{method:'POST',body:JSON.stringify({id:Number(b.dataset.myDelete),type:b.dataset.myType})});toast('Your ad was deleted.');await Promise.all([loadMyPosts(),loadPeople(),loadRequests()]);}catch(err){toast(err.message);b.disabled=false;}};
+$('#refreshMyPosts').onclick=loadMyPosts;
 ['postTop','navCreate'].forEach(id=>$('#'+id).onclick=()=>postForm('request'));
 $('#offerBtn').onclick=()=>postForm('offer');
 $('#profileBtn').onclick=()=>currentUser?editProfile():location.href='/login';
@@ -88,4 +99,4 @@ function setLanguage(lang){
  $('#postTop').textContent=t.post;$('#searchBtn').textContent=t.search;$('#searchInput').placeholder=t.placeholder;
 }
 $('#language').addEventListener('change',e=>setLanguage(e.target.value));
-(async()=>{await loadAccount();await Promise.all([loadPeople(),loadRequests()]);})();
+(async()=>{await loadAccount();await Promise.all([loadPeople(),loadRequests(),loadMyPosts()]);})();
